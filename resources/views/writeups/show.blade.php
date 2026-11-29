@@ -21,15 +21,17 @@
             &middot; {{ $writeup->reading_time }} min read
         </p>
 
-        @php
-            // Split the text so that flags like THM{...} or HTB{...} become separate parts
-            $parts = preg_split('/([A-Za-z0-9_]{2,12}\{[^}\s]+\})/', $writeup->body, -1, PREG_SPLIT_DELIM_CAPTURE);
-        @endphp
-
-        <div class="mt-6 whitespace-pre-line text-green-400">@foreach ($parts as $i => $part)@if ($i % 2 === 1)<x-flag :flag="$part" />@else{{ $part }}@endif @endforeach</div>
-
-        <p class="mt-4 text-xs text-green-700">// flags are hidden, click one to reveal it</p>
+        {{-- Logged-in users: the full writeup --}}
         @auth
+            @php
+                // Split the text so that flags like THM{...} or HTB{...} become separate parts
+                $parts = preg_split('/([A-Za-z0-9_]{2,12}\{[^}\s]+\})/', $writeup->body, -1, PREG_SPLIT_DELIM_CAPTURE);
+            @endphp
+
+            <div class="mt-6 whitespace-pre-line text-green-400">@foreach ($parts as $i => $part)@if ($i % 2 === 1)<x-flag :flag="$part" />@else{{ $part }}@endif @endforeach</div>
+
+            <p class="mt-4 text-xs text-green-700">// flags are hidden, click one to reveal it</p>
+
             <div class="mt-6">
                 @if (auth()->user()->bookmarks()->where('writeups.id', $writeup->id)->exists())
                     <form method="POST" action="{{ route('bookmarks.destroy', $writeup) }}">
@@ -51,6 +53,32 @@
                 @endif
             </div>
         @endauth
+
+        {{-- Guests: only a short preview, the rest is locked --}}
+        @guest
+            <div class="mt-6 whitespace-pre-line text-green-400">{{ $writeup->teaser() }}</div>
+
+            <div class="-mt-16 h-16 bg-gradient-to-t from-gray-900 to-transparent"></div>
+
+            <div class="relative mt-2 rounded-lg border border-green-500/40 bg-gray-950 p-8 text-center shadow-[0_0_30px_rgba(34,197,94,0.15)]">
+                <p class="text-3xl">&#128274;</p>
+                <h2 class="mt-2 text-xl font-bold text-green-300">The rest of this writeup is locked</h2>
+                <p class="mt-2 text-sm text-green-500/80">
+                    Create a free account to read the full writeup, reveal the flag and save it for later.
+                </p>
+
+                <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <a href="{{ route('register') }}"
+                       class="rounded border border-green-400 bg-green-500 px-6 py-2 font-bold text-gray-950 transition hover:bg-green-400">
+                        Create account
+                    </a>
+                    <a href="{{ route('login') }}"
+                       class="rounded border border-green-500/60 px-6 py-2 transition hover:border-green-400">
+                        Log in
+                    </a>
+                </div>
+            </div>
+        @endguest
 
         @canany(['update', 'delete'], $writeup)
             <div class="mt-8 flex gap-3 border-t border-green-500/20 pt-6">

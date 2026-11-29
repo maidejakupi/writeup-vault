@@ -35,4 +35,11 @@ class Writeup extends Model
     {
         return max(1, (int) ceil(str_word_count($this->body) / 200));
     }
+    public function teaser(int $length = 350): string
+    {
+        // remove flags first, so a flag can never leak into the free preview
+        $clean = preg_replace('/[A-Za-z0-9_]{2,12}\{[^}\s]+\}/', '[flag hidden]', $this->body);
+
+        return str($clean)->limit($length)->toString();
+    }
 }

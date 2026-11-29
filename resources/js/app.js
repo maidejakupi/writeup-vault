@@ -284,5 +284,44 @@ Alpine.data('boot', (stats) => ({
         }
     },
 }));
+Alpine.data('typer', (lines) => ({
+    lines,
+    shown: [],
+    current: '',
+    done: false,
+
+    init() {
+        this.run();
+    },
+
+    async run() {
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.shown = [...this.lines];
+            this.done = true;
+            return;
+        }
+
+        for (const line of this.lines) {
+            if (line.startsWith('$')) {
+                // commands are typed letter by letter
+                this.current = '';
+                for (const char of line) {
+                    this.current += char;
+                    await sleep(40);
+                }
+                await sleep(250);
+                this.shown.push(this.current);
+                this.current = '';
+            } else {
+                await sleep(300);
+                this.shown.push(line);
+            }
+        }
+
+        this.done = true;
+    },
+}));
 window.Alpine = Alpine;
 Alpine.start();
