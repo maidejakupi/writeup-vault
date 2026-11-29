@@ -48,5 +48,74 @@ Alpine.data('terminal', () => ({
     },
 }));
 
+Alpine.data('palette', ({ pages, searchUrl }) => ({
+    open: false,
+    query: '',
+    results: [],
+    active: 0,
+    pages,
+    timer: null,
+
+    // pages that match the text, followed by writeups from the server
+    get items() {
+        const q = this.query.toLowerCase();
+        const matchedPages = this.pages.filter((page) => page.title.toLowerCase().includes(q));
+
+        return [...matchedPages, ...this.results];
+    },
+
+    show() {
+        this.open = true;
+        this.query = '';
+        this.results = [];
+        this.active = 0;
+        this.$nextTick(() => this.$refs.input.focus());
+    },
+
+    close() {
+        this.open = false;
+    },
+
+    toggle() {
+        this.open ? this.close() : this.show();
+    },
+
+    search() {
+        this.active = 0;
+        clearTimeout(this.timer);
+
+        if (this.query.trim() === '') {
+            this.results = [];
+            return;
+        }
+
+        // wait 200ms after the last key, so we don't ask the server on every letter
+        this.timer = setTimeout(async () => {
+            try {
+                const response = await fetch(`${searchUrl}?q=${encodeURIComponent(this.query)}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                this.results = await response.json();
+            } catch (error) {
+                this.results = [];
+            }
+        }, 200);
+    },
+
+    move(step) {
+        if (this.items.length === 0) return;
+
+        this.active = (this.active + step + this.items.length) % this.items.length;
+    },
+
+    go() {
+        const item = this.items[this.active];
+
+        if (item) {
+            window.location.href = item.url;
+        }
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

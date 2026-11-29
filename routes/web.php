@@ -3,10 +3,13 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WriteupController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/writeups')->name('home');
+
+Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 // Logged-in users only.
 // This must come BEFORE the public writeup routes, otherwise /writeups/create
