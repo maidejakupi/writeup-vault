@@ -1,48 +1,212 @@
 # Writeup Vault
 
-A Laravel web application where hackers share and organize their CTF writeups
-(TryHackMe, HackTheBox, picoCTF and more). Users can publish their own writeups,
-browse and filter writeups from others, and manage their own records from a personal dashboard.
+```text
+ __        __   _ _                        __     __          _ _
+ \ \      / / __(_) |_ ___ _   _ _ __      \ \   / /_ _ _   _| | |_
+  \ \ /\ / / '__| | __/ _ \ | | | '_ \ ____\ \ / / _` | | | | | __|
+   \ V  V /| |  | | ||  __/ |_| | |_) |_____\ V / (_| | |_| | | |_
+    \_/\_/ |_|  |_|\__\___|\__,_| .__/       \_/ \__,_|\__,_|_|\__|
+                                |_|
+   $ every CTF you solve, locked in one vault_
+```
 
-Built as the final project for the Web Programming course.
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat&logo=php&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?style=flat&logo=alpinedotjs&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
 
-## Main Features
+**Writeup Vault** is a Laravel web application where hackers write, share and discover
+CTF writeups from TryHackMe, HackTheBox, picoCTF and more. Authors publish their own
+writeups, readers browse, filter and swipe through writeups from other people, and
+everyone manages their own records from a personal dashboard.
 
-- **Browse writeups** with search and filters by category, difficulty and platform (paginated)
-- **Full CRUD** for writeups: create, read, update and delete, with validation and flash messages
-- **Authentication**: register, login and logout, written by hand (no starter kit)
-- **Authorization**: only the author can edit or delete a writeup (policy, `@can` and controller checks)
-- **Dashboard**: shows the logged-in user's own writeups
-- **Profile page**: update name, email and password
-- **Spoiler-protected flags**: flags in a writeup (like `THM{...}` or `HTB{...}`) are blurred until clicked, with a copy button
-- **Responsive design** with a terminal-style dark theme and a mobile menu
+Built as the final project for the **Web Programming** course.
+
+---
+
+## Screenshots
+
+| Landing | Home |
+|---------|------|
+| ![Landing](docs/screenshots/landing.png) | ![Home](docs/screenshots/home.png) |
+
+| Writeup | Discover |
+|---------|----------|
+| ![Writeup](docs/screenshots/writeup.png) | ![Discover](docs/screenshots/discover.png) |
+
+| Login |
+|-------|
+| ![Login](docs/screenshots/login.png) |
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Quick Tour](#quick-tour)
+- [Tech Stack](#tech-stack)
+- [Assignment Checklist](#assignment-checklist)
+- [Data Model](#data-model)
+- [Routes](#routes)
+- [Project Structure](#project-structure)
+- [How to Run](#how-to-run)
+- [Test Accounts](#test-accounts)
+- [Author](#author)
+
+---
+
+## Features
+
+### Reading and discovering
+- **Browse writeups** with search and filters by category, difficulty and platform, with pagination that keeps the filters.
+- **Discover (swipe) page**: swipe cards right to save a writeup or left to skip it, using a finger, the mouse or the arrow keys.
+- **Bookmarks**: save writeups from the swipe page or from the writeup page, and manage them on the dashboard.
+- **Ctrl+K command palette**: search writeups and jump to any page from anywhere on the site.
+- **Public hacker profiles** with stats and a writeups-per-category breakdown.
+- **Top hackers leaderboard** on the home page.
+
+### Writing
+- **Full CRUD** for writeups: create, read, update and delete, with validation and flash messages.
+- **Spoiler-protected flags**: flags such as `THM{...}`, `HTB{...}` or `picoCTF{...}` are blurred until clicked, with a copy button.
+- **Reading time** calculated for every writeup.
+
+### Accounts and security
+- **Authentication** written by hand (no starter kit): register, login and logout.
+- **Authorization**: only the author can edit or delete a writeup (policy, `@can` and controller checks).
+- **Guest preview**: visitors see only a short preview of each writeup, with flags removed **on the server**. The full text is never sent to a guest. Creating a free account unlocks it.
+- **Dashboard** with your own writeups and your saved writeups.
+- **Profile page** to update name, email and password.
+
+### Design
+- Terminal / hacker theme: matrix rain canvas background, CRT scanlines, glow effects.
+- Landing page for visitors with a boot sequence animation and a locked-content preview.
+- Split-screen login and register with a typing terminal.
+- Themed 403 and 404 error pages and custom pagination.
+- Fully responsive, with a mobile menu.
+- Animations respect the `prefers-reduced-motion` setting.
+
+---
+
+## Quick Tour
+
+For a fast look at everything (after [running the project](#how-to-run)):
+
+1. Open the home page while logged out: the boot sequence, the locked preview and the stats.
+2. Open any writeup as a guest: only a preview is shown, and the rest is locked.
+3. Log in as `test@example.com` (password `password`) and open the same writeup: the full text appears, and the flag is blurred until you click it.
+4. Open **discover** in the menu and swipe a few cards, then check the **Saved** section on the dashboard.
+5. Press **Ctrl+K** and search for a writeup title.
+6. Open a writeup written by another user and notice there are no Edit or Delete buttons. Try its `/edit` URL by hand and you get a **403** page.
+
+---
 
 ## Tech Stack
 
-- Laravel (PHP 8.4)
-- SQLite
-- Blade components (layout with slots, reusable components with props)
-- Tailwind CSS
-- Alpine.js (mobile menu, dismissible alerts, flag reveal and copy)
+| Layer | Technology |
+|-------|------------|
+| Backend | Laravel, PHP |
+| Database | SQLite (Eloquent ORM, migrations, factories, seeders) |
+| Templates | Blade (layout component with slots, reusable components with props) |
+| Styling | Tailwind CSS |
+| Interactivity | Alpine.js (mobile menu, alerts, flag reveal, swipe, command palette, terminal animations) |
+| Build tool | Vite |
 
-## Concepts Covered
+---
 
-| Area | Where |
-|------|-------|
-| Routing (named routes, parameters, groups) | `routes/web.php` |
-| Resource controller and Request object | `app/Http/Controllers/WriteupController.php` |
-| Blade layout component with slots, components with props | `resources/views/components/` |
-| Migrations (including one that updates a table) | `database/migrations/` (`add_platform_to_writeups_table`) |
-| One-to-many relationship | `User` has many `Writeup` |
-| Factories and seeders | `database/factories/`, `database/seeders/` |
-| Route model binding, validation, flash messages | `WriteupController` |
-| Middleware (`auth`, `guest`) | `routes/web.php` |
-| Policy and `@can` | `app/Policies/WriteupPolicy.php`, `resources/views/writeups/show.blade.php` |
-| Pagination | writeups list and dashboard |
+## Assignment Checklist
+
+| Requirement | Where it is implemented |
+|-------------|-------------------------|
+| **Routing**: named routes, route parameters, route groups | `routes/web.php` |
+| **Resource controller** and the **Request object** | `app/Http/Controllers/WriteupController.php` |
+| **Blade directives** | `@auth`, `@guest`, `@can`, `@forelse`, `@error`, `@selected` across `resources/views/` |
+| **Layout component with slots** | `resources/views/components/layout.blade.php` (`{{ $slot }}` and the named `title` slot) |
+| **Reusable components with props** | `writeup-card`, `difficulty-badge`, `flag`, `error-page`, `auth-split` in `resources/views/components/` |
+| **Tailwind CSS and Alpine.js** | All views, plus `resources/js/app.js` (mobile menu, dismissible alert, swipe, palette) |
+| **Migrations**, including one that **updates an existing table** | `database/migrations/` (`create_writeups_table`, `add_platform_to_writeups_table`, `create_bookmarks_table`) |
+| **Eloquent models**, one-to-many | `User` has many `Writeup` (`app/Models/`) |
+| **Many-to-many** (extra) | `User` and `Writeup` through the `bookmarks` pivot table |
+| **Factories and seeders** | `database/factories/WriteupFactory.php`, `database/seeders/DatabaseSeeder.php` |
+| **CRUD** with route model binding, validation, flash messages | `WriteupController`, `resources/views/writeups/` |
+| **Authentication**: register, login, logout | `app/Http/Controllers/AuthController.php`, `resources/views/auth/` |
+| **Middleware**: `auth` and `guest` | Route groups in `routes/web.php` |
+| **Authorization**: policy, `@can`, controller checks | `app/Policies/WriteupPolicy.php`, `$this->authorize()` in `WriteupController`, `@can` in `resources/views/writeups/show.blade.php` |
+| **Dashboard and profile** | `DashboardController`, `ProfileController`, `resources/views/dashboard.blade.php`, `resources/views/profile/edit.blade.php` |
+| **Pagination** | Writeups list, dashboard and hacker profiles, with a custom view in `resources/views/pagination/terminal.blade.php` |
+
+---
+
+## Data Model
+
+```text
+users                          writeups                        bookmarks (pivot)
+-----                          --------                        -----------------
+id                             id                              id
+name                           user_id  -> users.id            user_id    -> users.id
+email (unique)                 title                           writeup_id -> writeups.id
+password (hashed)              category                        created_at / updated_at
+created_at / updated_at        difficulty                      unique (user_id, writeup_id)
+                               platform  (added by a 2nd migration)
+                               body
+                               created_at / updated_at
+```
+
+- A **user has many writeups** (one-to-many): `User::writeups()` and `Writeup::user()`.
+- A **user bookmarks many writeups, and a writeup is bookmarked by many users** (many-to-many): `User::bookmarks()` and `Writeup::bookmarkedBy()`.
+
+---
+
+## Routes
+
+| Method | URL | Name | Access |
+|--------|-----|------|--------|
+| GET | `/` | `home` | Everyone (guests see the landing page, logged-in users go to the list) |
+| GET | `/writeups` | `writeups.index` | Everyone |
+| GET | `/writeups/{writeup}` | `writeups.show` | Everyone (guests get a preview) |
+| GET | `/hackers/{user}` | `hackers.show` | Everyone |
+| GET | `/search` | `search` | Everyone (JSON for the command palette) |
+| GET, POST | `/register`, `/login` | `register`, `login` | Guests only |
+| POST | `/logout` | `logout` | Logged in |
+| GET | `/dashboard` | `dashboard` | Logged in |
+| GET, PUT | `/profile` | `profile.edit`, `profile.update` | Logged in |
+| GET | `/discover` | `discover` | Logged in |
+| POST, DELETE | `/writeups/{writeup}/bookmark` | `bookmarks.store`, `bookmarks.destroy` | Logged in |
+| GET, POST, PUT, DELETE | `/writeups/create`, `/writeups`, `/writeups/{writeup}/edit`, ... | `writeups.create`, `writeups.store`, `writeups.edit`, `writeups.update`, `writeups.destroy` | Logged in (edit and delete only for the author) |
+
+Run `php artisan route:list` to see all of them.
+
+---
+
+## Project Structure
+
+```text
+app/
+  Http/Controllers/    Writeup, Auth, Dashboard, Profile, Discover, Bookmark, Hacker, Search, Landing
+  Models/              User, Writeup
+  Policies/            WriteupPolicy
+database/
+  factories/           WriteupFactory
+  migrations/          writeups, platform column, bookmarks
+  seeders/             DatabaseSeeder (5 users, 14 hand-written writeups)
+docs/screenshots/      Images used in this README
+resources/
+  css/app.css          Tailwind, scanlines, glow effects
+  js/app.js            Alpine components (terminal, palette, swipe, boot, typer)
+  views/
+    components/        layout, writeup-card, difficulty-badge, flag, nav-links, matrix-rain, ...
+    writeups/          index, show, create, edit, _form
+    auth/              login, register
+    errors/            403, 404
+    pagination/        terminal
+routes/web.php         All routes
+```
+
+---
 
 ## How to Run
 
-Requirements: PHP, Composer, Node.js and npm.
+**Requirements:** PHP 8.3 or higher, Composer, Node.js and npm.
 
 ```bash
 # 1. Clone the repository
@@ -54,34 +218,46 @@ composer install
 npm install
 
 # 3. Set up the environment
-cp .env.example .env
+cp .env.example .env            # Windows PowerShell: copy .env.example .env
 php artisan key:generate
 
 # 4. Create the SQLite database file
-# (on Windows PowerShell: New-Item database/database.sqlite)
-touch database/database.sqlite
+touch database/database.sqlite  # Windows PowerShell: New-Item database/database.sqlite
 
-# 5. Run migrations and seed test data
+# 5. Create the tables and add the demo data
 php artisan migrate --seed
 
-# 6. Start the app (use two terminals)
-npm run dev
+# 6. Build the assets and start the app
+npm run build
 php artisan serve
 ```
 
-Then open `http://127.0.0.1:8000`.
-If you use Laravel Herd, the site is served automatically at `http://writeup-vault.test`.
+Then open **http://127.0.0.1:8000**.
 
-## Test Account
+- **While developing:** use `npm run dev` (in a second terminal) instead of `npm run build`, so style changes update live.
+- **With Laravel Herd:** the project is served automatically at `http://writeup-vault.test`.
+- **Reset the demo data at any time:** `php artisan migrate:fresh --seed` (this deletes everything, including accounts you registered).
 
-After seeding, you can log in with:
+---
 
-- Email: `test@example.com`
-- Password: `password`
+## Test Accounts
 
-The seeder also creates 5 other users with writeups, so you can check that only
-the author can edit or delete their own writeups.
+The seeder creates 5 demo users and 14 writeups. The password for all of them is **`password`**.
+
+| Name | Email | Writeups |
+|------|-------|----------|
+| Test User | `test@example.com` | 7 |
+| Arben Krasniqi | `arben@example.com` | 3 |
+| Elira Dauti | `elira@example.com` | 2 |
+| Blerim Selimi | `blerim@example.com` | 1 |
+| Mira Petrovska | `mira@example.com` | 1 |
+
+Log in as `test@example.com` to try everything. Because the other accounts own other writeups, you can also check that a user **cannot edit or delete someone else's writeup**.
+
+All names and emails are fictional.
+
+---
 
 ## Author
 
-GitHub: [@maidejakupi](https://github.com/maidejakupi)
+**Maide Jakupi** - [@maidejakupi](https://github.com/maidejakupi)
