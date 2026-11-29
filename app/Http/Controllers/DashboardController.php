@@ -8,11 +8,17 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $writeups = $request->user()
-            ->writeups()
+        $user = $request->user();
+
+        $writeups = $user->writeups()
             ->latest()
             ->paginate(6);
 
-        return view('dashboard', compact('writeups'));
+        $saved = $user->bookmarks()
+            ->with('user')
+            ->orderByPivot('created_at', 'desc')
+            ->get();
+
+        return view('dashboard', compact('writeups', 'saved'));
     }
 }
