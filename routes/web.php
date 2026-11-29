@@ -6,10 +6,12 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WriteupController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HackerController;
 
 Route::redirect('/', '/writeups')->name('home');
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/hackers/{user}', [HackerController::class, 'show'])->name('hackers.show');
 
 // Logged-in users only.
 // This must come BEFORE the public writeup routes, otherwise /writeups/create

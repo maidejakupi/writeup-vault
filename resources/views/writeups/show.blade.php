@@ -15,7 +15,9 @@
         </div>
 
         <p class="mt-3 text-sm text-green-700">
-            author: {{ $writeup->user->name }} &middot; {{ $writeup->created_at->diffForHumans() }}
+            author:
+            <a href="{{ route('hackers.show', $writeup->user) }}" class="text-cyan-400 hover:underline">{{ $writeup->user->name }}</a>
+            &middot; {{ $writeup->created_at->diffForHumans() }}
             &middot; {{ $writeup->reading_time }} min read
         </p>
 

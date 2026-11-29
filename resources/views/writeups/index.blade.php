@@ -72,15 +72,18 @@
 
             <ol class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 @foreach ($topHackers as $i => $hacker)
-                    <li class="flex items-center gap-3 rounded border border-green-500/30 p-3">
-                        <span class="text-green-700">#{{ $i + 1 }}</span>
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-green-500/50">
-                            {{ strtoupper(substr($hacker->name, 0, 1)) }}
-                        </span>
-                        <div class="min-w-0">
-                            <p class="truncate text-sm text-green-300">{{ $hacker->name }}</p>
-                            <p class="text-xs text-green-700">{{ $hacker->writeups_count }} writeups</p>
-                        </div>
+                    <li>
+                        <a href="{{ route('hackers.show', $hacker) }}"
+                           class="glow-card flex items-center gap-3 rounded border border-green-500/30 p-3 hover:border-green-400">
+                            <span class="text-green-700">#{{ $i + 1 }}</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-green-500/50">
+                {{ strtoupper(substr($hacker->name, 0, 1)) }}
+            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm text-green-300">{{ $hacker->name }}</p>
+                                <p class="text-xs text-green-700">{{ $hacker->writeups_count }} writeups</p>
+                            </div>
+                        </a>
                     </li>
                 @endforeach
             </ol>
