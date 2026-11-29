@@ -29,6 +29,28 @@
         <div class="mt-6 whitespace-pre-line text-green-400">@foreach ($parts as $i => $part)@if ($i % 2 === 1)<x-flag :flag="$part" />@else{{ $part }}@endif @endforeach</div>
 
         <p class="mt-4 text-xs text-green-700">// flags are hidden, click one to reveal it</p>
+        @auth
+            <div class="mt-6">
+                @if (auth()->user()->bookmarks()->where('writeups.id', $writeup->id)->exists())
+                    <form method="POST" action="{{ route('bookmarks.destroy', $writeup) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="border border-yellow-500 bg-yellow-950/40 text-yellow-300 rounded px-4 py-2 text-sm hover:bg-yellow-500 hover:text-gray-950 transition">
+                            &#9733; saved &middot; click to remove
+                        </button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('bookmarks.store', $writeup) }}">
+                        @csrf
+                        <button type="submit"
+                                class="border border-green-500 rounded px-4 py-2 text-sm hover:bg-green-500 hover:text-gray-950 transition">
+                            &#9734; save writeup
+                        </button>
+                    </form>
+                @endif
+            </div>
+        @endauth
 
         @canany(['update', 'delete'], $writeup)
             <div class="mt-8 flex gap-3 border-t border-green-500/20 pt-6">

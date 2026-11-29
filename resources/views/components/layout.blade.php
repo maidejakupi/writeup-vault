@@ -2,6 +2,7 @@
     $palettePages = auth()->check()
         ? [
             ['title' => 'Browse writeups', 'meta' => 'page', 'url' => route('writeups.index')],
+            ['title' => 'Discover (swipe)', 'meta' => 'page', 'url' => route('discover')],
             ['title' => 'Dashboard', 'meta' => 'page', 'url' => route('dashboard')],
             ['title' => 'New writeup', 'meta' => 'page', 'url' => route('writeups.create')],
             ['title' => 'Profile', 'meta' => 'page', 'url' => route('profile.edit')],
