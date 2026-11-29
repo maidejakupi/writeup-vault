@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 
 #[Fillable(['name', 'email', 'password'])]
@@ -34,5 +35,9 @@ class User extends Authenticatable
     public function writeups(): HasMany
     {
         return $this->hasMany(Writeup::class);
+    }
+    public function bookmarks(): BelongsToMany
+    {
+        return $this->belongsToMany(Writeup::class, 'bookmarks')->withTimestamps();
     }
 }
