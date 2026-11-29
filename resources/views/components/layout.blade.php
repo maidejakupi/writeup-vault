@@ -8,7 +8,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-950 text-green-400 font-mono min-h-screen flex flex-col">
-<header x-data="{ open: false }" class="border-b border-green-500/30">
+<x-matrix-rain />
+
+<header x-data="{ open: false }" class="relative z-10 border-b border-green-500/30 bg-gray-950/80 backdrop-blur">
     <nav class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
         <a href="{{ route('writeups.index') }}" class="text-xl font-bold">
             <span class="text-green-600">root@vault:~$</span> writeups<span class="animate-pulse">_</span>
@@ -31,7 +33,7 @@
     </div>
 </header>
 
-<main class="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+<main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 py-8">
     @if (session('success'))
         <div x-data="{ show: true }" x-show="show"
              class="mb-6 flex items-center justify-between border border-green-500 bg-green-950 rounded p-4">
@@ -43,7 +45,7 @@
     {{ $slot }}
 </main>
 
-<footer class="border-t border-green-500/30">
+<footer class="relative z-10 border-t border-green-500/30 bg-gray-950/80">
     <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-green-700">
         <p>&copy; {{ date('Y') }} Writeup Vault &middot; built with Laravel</p>
         <p>// share what you learned, hide the flags</p>

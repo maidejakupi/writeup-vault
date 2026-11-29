@@ -28,7 +28,13 @@ class WriteupController extends Controller
             'categories' => Writeup::distinct()->count('category'),
         ];
 
-        return view('writeups.index', compact('writeups', 'stats'));
+        $topHackers = User::whereHas('writeups')
+            ->withCount('writeups')
+            ->orderByDesc('writeups_count')
+            ->take(5)
+            ->get();
+
+        return view('writeups.index', compact('writeups', 'stats', 'topHackers'));
     }
 
     public function create()

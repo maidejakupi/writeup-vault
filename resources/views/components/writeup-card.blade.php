@@ -1,7 +1,7 @@
 @props(['writeup'])
 
 <a href="{{ route('writeups.show', $writeup) }}"
-   class="block bg-gray-900 border border-green-500/30 rounded-lg p-5 hover:border-green-400 hover:-translate-y-0.5 transition">
+   class="glow-card block bg-gray-900 border border-green-500/30 rounded-lg p-5 hover:border-green-400 hover:-translate-y-0.5">
     <h2 class="text-lg font-semibold text-green-300">{{ $writeup->title }}</h2>
 
     <div class="mt-2 flex flex-wrap gap-2">
