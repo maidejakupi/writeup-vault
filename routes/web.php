@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscoverController;
+use App\Http\Controllers\HackerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WriteupController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HackerController;
 
 Route::redirect('/', '/writeups')->name('home');
 
@@ -21,6 +23,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/discover', [DiscoverController::class, 'index'])->name('discover');
+    Route::post('/writeups/{writeup}/bookmark', [BookmarkController::class, 'store'])->name('bookmarks.store');
+    Route::delete('/writeups/{writeup}/bookmark', [BookmarkController::class, 'destroy'])->name('bookmarks.destroy');
 
     Route::resource('writeups', WriteupController::class)->except(['index', 'show']);
 
