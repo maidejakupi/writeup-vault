@@ -5,12 +5,13 @@ use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\HackerController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WriteupController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/writeups')->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/hackers/{user}', [HackerController::class, 'show'])->name('hackers.show');

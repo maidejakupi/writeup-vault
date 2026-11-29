@@ -235,6 +235,54 @@ Alpine.data('swipe', ({ deck, csrf, saved }) => ({
         }
     },
 }));
+Alpine.data('boot', (stats) => ({
+    lines: [
+        { text: 'booting vault', status: 'OK' },
+        { text: 'mounting /writeups', status: 'OK' },
+        { text: `loading ${stats.writeups} writeups`, status: 'OK' },
+        { text: `${stats.authors} hackers registered`, status: 'OK' },
+        { text: 'access level', status: 'GUEST' },
+    ],
+    shown: [],
+    ready: false,
 
+    init() {
+        this.run();
+    },
+
+    async run() {
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        // skip the animation for people who already saw it, or who prefer less motion
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem('vault-booted') === '1';
+        } catch (error) {
+            seen = false;
+        }
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (seen || reduced) {
+            this.shown = [...this.lines];
+            this.ready = true;
+            return;
+        }
+
+        for (const line of this.lines) {
+            this.shown.push(line);
+            await sleep(380);
+        }
+
+        await sleep(500);
+        this.ready = true;
+
+        try {
+            sessionStorage.setItem('vault-booted', '1');
+        } catch (error) {
+            // storage can be blocked, that's fine
+        }
+    },
+}));
 window.Alpine = Alpine;
 Alpine.start();
