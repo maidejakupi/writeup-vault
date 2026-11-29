@@ -117,5 +117,124 @@ Alpine.data('palette', ({ pages, searchUrl }) => ({
     },
 }));
 
+Alpine.data('swipe', ({ deck, csrf, saved }) => ({
+    deck,
+    csrf,
+    saved,
+    index: 0,
+    dx: 0,
+    startX: 0,
+    dragging: false,
+    leaving: 0, // 1 = flying right (save), -1 = flying left (skip), 0 = not leaving
+    threshold: 110,
+
+    get done() {
+        return this.index >= this.deck.length;
+    },
+
+    // the top card and the one behind it, reversed so the top card is drawn last
+    get visible() {
+        return this.deck
+            .slice(this.index, this.index + 2)
+            .map((card, depth) => ({ card, depth }))
+            .reverse();
+    },
+
+    get saveOpacity() {
+        return Math.min(Math.max(this.dx / this.threshold, 0), 1);
+    },
+
+    get skipOpacity() {
+        return Math.min(Math.max(-this.dx / this.threshold, 0), 1);
+    },
+
+    cardStyle(depth) {
+        if (depth !== 0) {
+            return 'transform: scale(.95) translateY(14px); transition: transform .25s ease; z-index: 10;';
+        }
+
+        if (this.leaving !== 0) {
+            return `transform: translateX(${this.leaving * 700}px) rotate(${this.leaving * 25}deg); opacity: 0; transition: transform .3s ease, opacity .3s ease; z-index: 20;`;
+        }
+
+        const transition = this.dragging ? 'none' : 'transform .25s ease';
+
+        return `transform: translateX(${this.dx}px) rotate(${this.dx / 20}deg); transition: ${transition}; z-index: 20;`;
+    },
+
+    // pointer events work for both mouse and touch
+    start(event) {
+        if (this.leaving !== 0) return;
+
+        this.dragging = true;
+        this.startX = event.clientX;
+        event.currentTarget.setPointerCapture(event.pointerId);
+    },
+
+    move(event) {
+        if (this.dragging) {
+            this.dx = event.clientX - this.startX;
+        }
+    },
+
+    end() {
+        if (!this.dragging) return;
+
+        this.dragging = false;
+
+        if (this.dx > this.threshold) {
+            this.decide(true);
+        } else if (this.dx < -this.threshold) {
+            this.decide(false);
+        } else {
+            this.dx = 0; // not far enough: snap back
+        }
+    },
+
+    key(event, save) {
+        // don't swipe while the user is typing (for example in the Ctrl+K search box)
+        if (event.target.matches('input, textarea, select')) return;
+
+        this.decide(save);
+    },
+
+    decide(save) {
+        if (this.done || this.leaving !== 0) return;
+
+        const card = this.deck[this.index];
+        this.leaving = save ? 1 : -1;
+
+        if (save) {
+            this.saved++;
+            this.persist(card);
+        }
+
+        // wait for the fly-away animation, then show the next card
+        setTimeout(() => {
+            this.index++;
+            this.dx = 0;
+            this.leaving = 0;
+        }, 300);
+    },
+
+    async persist(card) {
+        try {
+            const response = await fetch(card.bookmark_url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': this.csrf,
+                    Accept: 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                this.saved--;
+            }
+        } catch (error) {
+            this.saved--;
+        }
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();
