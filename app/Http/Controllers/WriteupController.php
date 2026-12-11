@@ -54,7 +54,12 @@ class WriteupController extends Controller
 
     public function show(Writeup $writeup)
     {
-        return view('writeups.show', compact('writeup'));
+        $comments = $writeup->comments()
+            ->with('user')
+            ->latest()
+            ->get();
+
+        return view('writeups.show', compact('writeup', 'comments'));
     }
 
     public function edit(Writeup $writeup)

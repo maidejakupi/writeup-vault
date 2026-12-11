@@ -103,4 +103,50 @@
             </div>
         @endcanany
     </article>
+
+    {{-- Comments: only for logged-in users --}}
+    @auth
+        <section id="comments" class="mt-8 scroll-mt-8 bg-gray-900 border border-green-500/30 rounded-lg p-8">
+            <h2 class="text-xl font-bold text-green-300">// comments ({{ $comments->count() }})</h2>
+
+            <form method="POST" action="{{ route('comments.store', $writeup) }}" class="mt-4">
+                @csrf
+
+                <textarea name="body" rows="3" placeholder="write a comment..."
+                          class="w-full bg-gray-950 border border-green-500/40 rounded px-3 py-2 focus:outline-none focus:border-green-400">{{ old('body') }}</textarea>
+                @error('body') <p class="mt-1 text-sm text-red-400">{{ $message }}</p> @enderror
+
+                <button type="submit"
+                        class="mt-3 border border-green-500 rounded px-5 py-2 text-sm hover:bg-green-500 hover:text-gray-950 transition">
+                    Post comment
+                </button>
+            </form>
+
+            <div class="mt-8 space-y-4">
+                @forelse ($comments as $comment)
+                    <div class="rounded border border-green-500/20 p-4">
+                        <div class="flex items-center justify-between text-xs text-green-700">
+                            <span>
+                                <a href="{{ route('hackers.show', $comment->user) }}" class="text-cyan-400 hover:underline">{{ $comment->user->name }}</a>
+                                &middot; {{ $comment->created_at->diffForHumans() }}
+                            </span>
+
+                            @can('delete', $comment)
+                                <form method="POST" action="{{ route('comments.destroy', $comment) }}"
+                                      onsubmit="return confirm('Delete this comment?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-red-400 hover:underline">delete</button>
+                                </form>
+                            @endcan
+                        </div>
+
+                        <p class="mt-2 whitespace-pre-line text-sm text-green-400">{{ $comment->body }}</p>
+                    </div>
+                @empty
+                    <p class="text-sm text-green-700">No comments yet. Be the first.</p>
+                @endforelse
+            </div>
+        </section>
+    @endauth
 </x-layout>
