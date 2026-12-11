@@ -18,8 +18,8 @@
 
 **Writeup Vault** is a Laravel web application where hackers write, share and discover
 CTF writeups from TryHackMe, HackTheBox, picoCTF and more. Authors publish their own
-writeups, readers browse, filter and swipe through writeups from other people, and
-everyone manages their own records from a personal dashboard.
+writeups, readers browse, filter, comment on and swipe through writeups from other people,
+and everyone manages their own records from a personal dashboard.
 
 Built as the final project for the **Web Programming** course.
 
@@ -66,15 +66,17 @@ Built as the final project for the **Web Programming** course.
 - **Public hacker profiles** with stats and a writeups-per-category breakdown.
 - **Top hackers leaderboard** on the home page.
 
-### Writing
+### Writing and discussing
 - **Full CRUD** for writeups: create, read, update and delete, with validation and flash messages.
+- **Comments**: logged-in users can comment on writeups, and only the author of a comment can delete it (a second policy).
 - **Spoiler-protected flags**: flags such as `THM{...}`, `HTB{...}` or `picoCTF{...}` are blurred until clicked, with a copy button.
 - **Reading time** calculated for every writeup.
 
 ### Accounts and security
 - **Authentication** written by hand (no starter kit): register, login and logout.
-- **Authorization**: only the author can edit or delete a writeup (policy, `@can` and controller checks).
+- **Authorization**: only the author can edit or delete a writeup, and only the author of a comment can delete it (policies, `@can` and controller checks).
 - **Guest preview**: visitors see only a short preview of each writeup, with flags removed **on the server**. The full text is never sent to a guest. Creating a free account unlocks it.
+- **Output escaping**: user text (including comments) is printed with Blade's `{{ }}`, so HTML and scripts are escaped and stored XSS does not work.
 - **Dashboard** with your own writeups and your saved writeups.
 - **Profile page** to update name, email and password.
 
@@ -95,9 +97,10 @@ For a fast look at everything (after [running the project](#how-to-run)):
 1. Open the home page while logged out: the boot sequence, the locked preview and the stats.
 2. Open any writeup as a guest: only a preview is shown, and the rest is locked.
 3. Log in as `test@example.com` (password `password`) and open the same writeup: the full text appears, and the flag is blurred until you click it.
-4. Open **discover** in the menu and swipe a few cards, then check the **Saved** section on the dashboard.
-5. Press **Ctrl+K** and search for a writeup title.
-6. Open a writeup written by another user and notice there are no Edit or Delete buttons. Try its `/edit` URL by hand and you get a **403** page.
+4. Scroll to the **comments** section under the writeup, post a comment, then delete it with the **delete** link that only appears on your own comments.
+5. Open **discover** in the menu and swipe a few cards, then check the **Saved** section on the dashboard.
+6. Press **Ctrl+K** and search for a writeup title.
+7. Open a writeup written by another user and notice there are no Edit or Delete buttons. Try its `/edit` URL by hand and you get a **403** page.
 
 ---
 
@@ -124,14 +127,15 @@ For a fast look at everything (after [running the project](#how-to-run)):
 | **Layout component with slots** | `resources/views/components/layout.blade.php` (`{{ $slot }}` and the named `title` slot) |
 | **Reusable components with props** | `writeup-card`, `difficulty-badge`, `flag`, `error-page`, `auth-split` in `resources/views/components/` |
 | **Tailwind CSS and Alpine.js** | All views, plus `resources/js/app.js` (mobile menu, dismissible alert, swipe, palette) |
-| **Migrations**, including one that **updates an existing table** | `database/migrations/` (`create_writeups_table`, `add_platform_to_writeups_table`, `create_bookmarks_table`) |
-| **Eloquent models**, one-to-many | `User` has many `Writeup` (`app/Models/`) |
+| **Migrations**, including one that **updates an existing table** | `database/migrations/` (`create_writeups_table`, `add_platform_to_writeups_table`, `create_bookmarks_table`, `create_comments_table`) |
+| **Eloquent models**, one-to-many | `User` has many `Writeup`, `User` has many `Comment`, `Writeup` has many `Comment` (`app/Models/`) |
 | **Many-to-many** (extra) | `User` and `Writeup` through the `bookmarks` pivot table |
-| **Factories and seeders** | `database/factories/WriteupFactory.php`, `database/seeders/DatabaseSeeder.php` |
+| **Factories and seeders** | `database/factories/` (`WriteupFactory`, `CommentFactory`), `database/seeders/DatabaseSeeder.php` |
 | **CRUD** with route model binding, validation, flash messages | `WriteupController`, `resources/views/writeups/` |
 | **Authentication**: register, login, logout | `app/Http/Controllers/AuthController.php`, `resources/views/auth/` |
 | **Middleware**: `auth` and `guest` | Route groups in `routes/web.php` |
 | **Authorization**: policy, `@can`, controller checks | `app/Policies/WriteupPolicy.php`, `$this->authorize()` in `WriteupController`, `@can` in `resources/views/writeups/show.blade.php` |
+| **Second model and policy** (extra) | `Comment` model, `app/Policies/CommentPolicy.php`, `CommentController`, comments section in `resources/views/writeups/show.blade.php` |
 | **Dashboard and profile** | `DashboardController`, `ProfileController`, `resources/views/dashboard.blade.php`, `resources/views/profile/edit.blade.php` |
 | **Pagination** | Writeups list, dashboard and hacker profiles, with a custom view in `resources/views/pagination/terminal.blade.php` |
 
@@ -140,20 +144,22 @@ For a fast look at everything (after [running the project](#how-to-run)):
 ## Data Model
 
 ```text
-users                          writeups                        bookmarks (pivot)
------                          --------                        -----------------
-id                             id                              id
-name                           user_id  -> users.id            user_id    -> users.id
-email (unique)                 title                           writeup_id -> writeups.id
-password (hashed)              category                        created_at / updated_at
-created_at / updated_at        difficulty                      unique (user_id, writeup_id)
-                               platform  (added by a 2nd migration)
-                               body
-                               created_at / updated_at
+users                     writeups                       comments                    bookmarks (pivot)
+-----                     --------                       --------                    -----------------
+id                        id                             id                          id
+name                      user_id  -> users.id           user_id    -> users.id      user_id    -> users.id
+email (unique)            title                          writeup_id -> writeups.id   writeup_id -> writeups.id
+password (hashed)         category                       body                        created_at / updated_at
+created_at / updated_at   difficulty                     created_at / updated_at     unique (user_id, writeup_id)
+                          platform (2nd migration)
+                          body
+                          created_at / updated_at
 ```
 
 - A **user has many writeups** (one-to-many): `User::writeups()` and `Writeup::user()`.
+- A **user has many comments**, and a **writeup has many comments** (one-to-many): `User::comments()`, `Writeup::comments()`, `Comment::user()` and `Comment::writeup()`.
 - A **user bookmarks many writeups, and a writeup is bookmarked by many users** (many-to-many): `User::bookmarks()` and `Writeup::bookmarkedBy()`.
+- Deleting a user or a writeup also deletes their comments and bookmarks (`cascadeOnDelete`).
 
 ---
 
@@ -163,7 +169,7 @@ created_at / updated_at        difficulty                      unique (user_id, 
 |--------|-----|------|--------|
 | GET | `/` | `home` | Everyone (guests see the landing page, logged-in users go to the list) |
 | GET | `/writeups` | `writeups.index` | Everyone |
-| GET | `/writeups/{writeup}` | `writeups.show` | Everyone (guests get a preview) |
+| GET | `/writeups/{writeup}` | `writeups.show` | Everyone (guests get a preview, logged-in users also see comments) |
 | GET | `/hackers/{user}` | `hackers.show` | Everyone |
 | GET | `/search` | `search` | Everyone (JSON for the command palette) |
 | GET, POST | `/register`, `/login` | `register`, `login` | Guests only |
@@ -172,6 +178,7 @@ created_at / updated_at        difficulty                      unique (user_id, 
 | GET, PUT | `/profile` | `profile.edit`, `profile.update` | Logged in |
 | GET | `/discover` | `discover` | Logged in |
 | POST, DELETE | `/writeups/{writeup}/bookmark` | `bookmarks.store`, `bookmarks.destroy` | Logged in |
+| POST, DELETE | `/writeups/{writeup}/comments`, `/comments/{comment}` | `comments.store`, `comments.destroy` | Logged in (delete only for the comment's author) |
 | GET, POST, PUT, DELETE | `/writeups/create`, `/writeups`, `/writeups/{writeup}/edit`, ... | `writeups.create`, `writeups.store`, `writeups.edit`, `writeups.update`, `writeups.destroy` | Logged in (edit and delete only for the author) |
 
 Run `php artisan route:list` to see all of them.
@@ -182,12 +189,12 @@ Run `php artisan route:list` to see all of them.
 
 ```text
 app/
-  Http/Controllers/    Writeup, Auth, Dashboard, Profile, Discover, Bookmark, Hacker, Search, Landing
-  Models/              User, Writeup
-  Policies/            WriteupPolicy
+  Http/Controllers/    Writeup, Auth, Dashboard, Profile, Discover, Bookmark, Comment, Hacker, Search, Landing
+  Models/              User, Writeup, Comment
+  Policies/            WriteupPolicy, CommentPolicy
 database/
-  factories/           WriteupFactory
-  migrations/          writeups, platform column, bookmarks
+  factories/           WriteupFactory, CommentFactory
+  migrations/          writeups, platform column, bookmarks, comments
   seeders/             DatabaseSeeder (5 users, 14 hand-written writeups)
 docs/screenshots/      Images used in this README
 resources/
@@ -195,7 +202,7 @@ resources/
   js/app.js            Alpine components (terminal, palette, swipe, boot, typer)
   views/
     components/        layout, writeup-card, difficulty-badge, flag, nav-links, matrix-rain, ...
-    writeups/          index, show, create, edit, _form
+    writeups/          index, show (with comments), create, edit, _form
     auth/              login, register
     errors/            403, 404
     pagination/        terminal
@@ -236,7 +243,7 @@ Then open **http://127.0.0.1:8000**.
 
 - **While developing:** use `npm run dev` (in a second terminal) instead of `npm run build`, so style changes update live.
 - **With Laravel Herd:** the project is served automatically at `http://writeup-vault.test`.
-- **Reset the demo data at any time:** `php artisan migrate:fresh --seed` (this deletes everything, including accounts you registered).
+- **Reset the demo data at any time:** `php artisan migrate:fresh --seed` (this deletes everything, including accounts you registered and comments you posted).
 
 ---
 
@@ -252,7 +259,7 @@ The seeder creates 5 demo users and 14 writeups. The password for all of them is
 | Blerim Selimi | `blerim@example.com` | 1 |
 | Mira Petrovska | `mira@example.com` | 1 |
 
-Log in as `test@example.com` to try everything. Because the other accounts own other writeups, you can also check that a user **cannot edit or delete someone else's writeup**.
+Log in as `test@example.com` to try everything. Because the other accounts own other writeups, you can also check that a user **cannot edit or delete someone else's writeup**, and that the **delete** link on a comment only appears on your own comments.
 
 All names and emails are fictional.
 
