@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookmarkController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\HackerController;
@@ -28,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/discover', [DiscoverController::class, 'index'])->name('discover');
     Route::post('/writeups/{writeup}/bookmark', [BookmarkController::class, 'store'])->name('bookmarks.store');
     Route::delete('/writeups/{writeup}/bookmark', [BookmarkController::class, 'destroy'])->name('bookmarks.destroy');
+
+    Route::post('/writeups/{writeup}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     Route::resource('writeups', WriteupController::class)->except(['index', 'show']);
 
