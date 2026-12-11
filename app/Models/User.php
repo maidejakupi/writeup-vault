@@ -36,6 +36,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Writeup::class);
     }
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
     public function bookmarks(): BelongsToMany
     {
         return $this->belongsToMany(Writeup::class, 'bookmarks')->withTimestamps();
